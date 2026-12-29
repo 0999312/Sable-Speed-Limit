@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.sablespeedlimit.physics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SubLevelPhysicsSystemMixin",
+    "RapierPhysicsPipelineMixin",
+    "MergedMassTrackerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

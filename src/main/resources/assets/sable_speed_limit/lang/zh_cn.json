@@ -1,0 +1,10 @@
+{
+  "commands.sable_speed_limit.reload.queued": "维度 JSON 重扫已排队。请查看服务端日志了解结果，或用 /sablespeedlimit status 查询已发布的规则。",
+  "commands.sable_speed_limit.unavailable": "限速配置服务不可用。请检查服务端是否已安装 Sable 并成功加载主配置。",
+  "commands.sable_speed_limit.invalid_dimension": "维度 ID 无效。请只输入一个小写的 namespace:path，不可包含通配符。",
+  "commands.sable_speed_limit.status": "%s · 第 %s 代规则\n名单模式：%s · %s · 曲线来源：%s\n速度（格/秒）→ 阻力：%s\n硬上限：%s 格/秒",
+  "commands.sable_speed_limit.status.allowed": "已启用（按名单规则）",
+  "commands.sable_speed_limit.status.blocked": "已禁用，以下配置不生效",
+  "commands.sable_speed_limit.status.json": "维度 JSON",
+  "commands.sable_speed_limit.status.main": "主配置 main.toml"
+}

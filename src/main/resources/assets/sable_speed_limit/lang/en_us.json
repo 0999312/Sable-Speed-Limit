@@ -1,0 +1,10 @@
+{
+  "commands.sable_speed_limit.reload.queued": "Dimension JSON rescan queued. Check the server log for results or use /sablespeedlimit status to view the published rules.",
+  "commands.sable_speed_limit.unavailable": "The speed limit configuration service is unavailable. Check that Sable is installed and the server configuration loaded.",
+  "commands.sable_speed_limit.invalid_dimension": "Invalid dimension ID. Enter one lowercase namespace:path without wildcards.",
+  "commands.sable_speed_limit.status": "%s · Rules revision %s\nFilter: %s (%s) · Profile: %s\nSpeed (blocks/s) → resistance: %s\nHard cap: %s blocks/s",
+  "commands.sable_speed_limit.status.allowed": "enabled by filter rules",
+  "commands.sable_speed_limit.status.blocked": "disabled by filter rules; profile not applied",
+  "commands.sable_speed_limit.status.json": "dimension JSON",
+  "commands.sable_speed_limit.status.main": "main.toml"
+}

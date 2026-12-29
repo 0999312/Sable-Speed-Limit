@@ -1,0 +1,123 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.144'
+    id 'idea'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://maven.ryanhcode.dev/releases')
+        content {
+            includeGroup 'dev.ryanhcode.sable'
+            includeGroup 'dev.ryanhcode.sable-companion'
+        }
+    }
+    maven {
+        url = uri('https://api.modrinth.com/maven')
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+def sslProfile = providers.gradleProperty('sslProfile').getOrElse('sable')
+if (!(sslProfile in ['none', 'sable', 'aero'])) {
+    throw new GradleException('sslProfile must be none, sable or aero')
+}
+def sslDev = configurations.create('sslDev') {
+    canBeConsumed = false
+    canBeResolved = false
+}
+configurations.named('runtimeClasspath') { extendsFrom(sslDev) }
+
+dependencies {
+    // javac 不会展开 Sable 中的 Jar-in-Jar；两个内包只供编译。
+    compileOnly('dev.ryanhcode.sable:sable-neoforge-1.21.1:2.0.7@jar') { transitive = false }
+    compileOnly('dev.ryanhcode.sable:sable-sable_rapier-1.21.1:2.0.7@jar') { transitive = false }
+    compileOnly('dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0@jar') { transitive = false }
+
+    // 开发运行仅加载 Modrinth 完整发布包，按版本 ID 钉选。
+    if (sslProfile != 'none') {
+        add('sslDev', 'maven.modrinth:sable:vmXpTRHT@jar') { transitive = false }
+    }
+    if (sslProfile == 'aero') {
+        add('sslDev', 'maven.modrinth:create:UjX6dr61@jar') { transitive = false }
+        add('sslDev', 'maven.modrinth:create-aeronautics:demX2roU@jar') { transitive = false }
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+neoForge {
+    version = project.neo_version
+    // 身份测试需要与主工程同版的 FML 注解和 NightConfig 解析器。
+    addModdingDependenciesTo(sourceSets.test)
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            data()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// 把模板参数列为任务输入；只改属性时也会重新生成本模组的 TOML。
+def modMetadata = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+        mod_authors: mod_authors, mod_license: mod_license, mod_description: mod_description,
+        minecraft_version_range: minecraft_version_range, neo_version_range: neo_version_range
+]
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.properties(modMetadata)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand modMetadata
+    }
+}
+
+test {
+    useJUnitPlatform()
+    // 不从类路径查找同名资源，避免读到 NeoForge 或其他模组的描述文件。
+    systemProperty 'ssl.modMetadata', new File(sourceSets.main.output.resourcesDir, 'META-INF/neoforge.mods.toml').absolutePath
+}
+
+jar {
+    manifest {
+        attributes([
+                "Specification-Title"     : mod_id,
+                "Specification-Vendor"    : mod_authors,
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : mod_authors,
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
